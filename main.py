@@ -100,6 +100,28 @@ def self_test():
         problems.append("maceration step missing")
     if "30 drops" not in text or "24ml" not in text:
         problems.append("proportions missing")
+    # Arithmetic: every note's drop count in the line must match the
+    # recipe's pyramid and the counts must sum to the stated 30 drops
+    # (top 12 / heart 10 / base 8). A miscount would make the recipe
+    # unmixable as written.
+    import re
+    DROP_COUNTS = {"orange": 4, "mandarin": 3, "bergamot": 3,
+                   "orange blossom": 2, "Turkish rose": 3, "jasmine": 3,
+                   "ylang ylang": 2, "mimosa": 2, "patchouli": 2,
+                   "white musk": 2, "vanilla": 1, "vetiver": 1,
+                   "tonka": 1, "opoponax": 1}
+    total = 0
+    for note, want in DROP_COUNTS.items():
+        m = re.search(re.escape(note) + r" (\d+)", text)
+        if not m:
+            problems.append("drop count missing for %s" % note)
+        elif int(m.group(1)) != want:
+            problems.append("drop count for %s is %s, expected %d"
+                            % (note, m.group(1), want))
+        else:
+            total += int(m.group(1))
+    if total != 30:
+        problems.append("drop counts sum to %d, expected 30" % total)
     print("SELF-TEST %s" % ("PASSED" if not problems else "FAILED"))
     print("entry: %s" % text)
     print("characters: %d" % n_chars)
